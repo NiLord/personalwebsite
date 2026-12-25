@@ -1,0 +1,29 @@
+name: Release Tag Deploy (personalwebsite)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Verify site files and Docker Compose syntax
+        run: |
+          test -f website/index.html
+          docker compose config -q
+
+  deploy-pi:
+    needs: validate
+    runs-on: [self-hosted, linux, ARM64, personalwebsite]
+    timeout-minutes: 5
+    steps:
+      - name: Deploy tagged release on valvis-pi (with rollback)
+        run: sudo /usr/local/sbin/valvis-git-deploy personalwebsite "${GITHUB_REF_NAME}"

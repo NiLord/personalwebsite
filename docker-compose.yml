@@ -1,11 +1,19 @@
-version: '3'
+networks:
+  edge-net:
+    external: true
+
 services:
-  nginx:
-    image: 'nginx:alpine'
-    ports:
-      - '80:80'
-      - '443:443'
+  web-fernando:
+    container_name: web-fernando
+    image: nginx:alpine
+    restart: unless-stopped
+    expose:
+      - "80"
+    networks:
+      - edge-net
     volumes:
-      - './config/nginx:/etc/nginx/conf.d'
-      - './certs/:/certs/'
-      - './website/:/etc/nginx/html'
+      - ./website:/usr/share/nginx/html:ro
+    deploy:
+      resources:
+        limits:
+          memory: 128M
